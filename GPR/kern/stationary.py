@@ -64,7 +64,10 @@ class Stationary(Kernel):
         X22 = xp.square(X2).sum(1)
         distance = X11[:, None] + X22[None, :]
         distance -= X1.dot(X2.T) * 2
-        # Add a small number to avoid calculating square root of a negative number
+        # Round-off makes the squared distance of identical or near-identical rows slightly negative, by about
+        # eps * |x|^2 (-1.2e-12 for |x|^2 ~ 230), which the shift below does not always cover; clip at zero first
+        xp.maximum(distance, 0, out=distance)
+        # Add a small number to keep the square root away from zero
         distance += 1e-12
         result = xp.sqrt(distance) / self.lengthscale.value
         return result

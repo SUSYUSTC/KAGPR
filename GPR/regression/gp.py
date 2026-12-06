@@ -266,6 +266,11 @@ class GP(object):
                 self.update(self.saved_ps, self.saved_noises)
 
         self.success = self.result.success
+        if not hasattr(self, 'current_best_ll'):
+            # L-BFGS-B stopped before its first iteration (e.g. the initial gradient already meets tol), so
+            # opt_callback never ran and there is no history; the last objective call need not be at result.x
+            self.active_objective(self.result.x)
+            self.opt_callback(self.result.x)
         if self.ll < self.current_best_ll:
             self.kernel.clear_cache()
             self.update(self.current_best_ps, self.current_best_noises)
